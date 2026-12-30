@@ -126,7 +126,8 @@ aws lambda update-function-code --function-name "${FUNCTION_NAME}" --zip-file fi
 
 > **NOTE**  
 > Every time you change Lambda function configuration file `services.json` you need to execute steps 3 and 4 again.  
-> You also need to confirm if Lambda execution role has the correct permission to execute the methods defined on configuration file.
+> You also need to confirm if Lambda execution role has the correct permission to execute the methods defined on configuration file.  
+> The role uses the AWS managed policy `ViewOnlyAccess`, and its `DenyDataExposure` policy denies the actions that return content or personal data (for example EC2 user data, SNS subscriptions, S3 object listing). A method that needs one of them fails and is skipped.
 
 
 ## After setup
