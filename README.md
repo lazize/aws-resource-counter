@@ -15,7 +15,7 @@ Metrics are created in the region where the CloudFormation stack is created.
 
 ## Overview
 
-The CloudFormation template `cloudformation/template.yml` creates a stack with the following resources:
+The CloudFormation template `cloudformation/template.yaml` creates a stack with the following resources:
 
 1. AWS Lambda function with customizable config file called `services.json`. The function's code is in `lambda/resource_counter.py` and runs on the Lambda Python 3.15 runtime.
 1. Lambda function's execution role.
@@ -90,7 +90,7 @@ export CFN_STACK_NAME="resource-counter"
 Ensure the CloudFormation template is valid before use it.
 
 ```bash
-aws cloudformation validate-template --template-body file://cloudformation/template.yml
+aws cloudformation validate-template --template-body file://cloudformation/template.yaml
 ```
 
 ### 2. Create CloudFormation stack
@@ -101,7 +101,7 @@ You will update it later.
 ```bash
 aws cloudformation create-stack --stack-name "${CFN_STACK_NAME}" \
   --capabilities CAPABILITY_IAM \
-  --template-body file://cloudformation/template.yml && {
+  --template-body file://cloudformation/template.yaml && {
     ### Wait for stack to be created
     aws cloudformation wait stack-create-complete --stack-name "${CFN_STACK_NAME}"
 }
