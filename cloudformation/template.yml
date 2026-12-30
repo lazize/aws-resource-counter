@@ -1,6 +1,3 @@
-# Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
-# SPDX-License-Identifier: MIT-0
-
 AWSTemplateFormatVersion: 2010-09-09
 Description: >
   Creates Lambda function and EventBridge schedule to create CloudWatch metrics for resources defined on configuration file.
@@ -63,7 +60,7 @@ Resources:
             Principal:
               Service: lambda.amazonaws.com
             Action: sts:AssumeRole
-      Description: Add Policies to EC2 instance Lambda
+      Description: Resource counter Lambda execution role
       ManagedPolicyArns:
         - 'arn:aws:iam::aws:policy/job-function/ViewOnlyAccess'
       Policies:
@@ -128,7 +125,7 @@ Resources:
   ScheduledRule: 
     Type: AWS::Events::Rule
     Properties: 
-      Description: "Run Lambda to add policies to EC2 instance"
+      Description: "Run Lambda to count resources and publish CloudWatch metrics"
       ScheduleExpression: !Ref ScheduleExpression
       State: "ENABLED"
       Targets: 

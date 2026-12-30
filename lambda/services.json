@@ -189,11 +189,6 @@
                     "element": [
                         "KeyType"
                     ]
-                },
-                "ifExists": {
-                    "element": "AssociationId",
-                    "existsSuffix": "In-use",
-                    "notExistsSuffix": "Available"
                 }
             },
             "metric": {

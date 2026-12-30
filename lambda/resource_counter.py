@@ -1,12 +1,11 @@
 """
-Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
-SPDX-License-Identifier: MIT-0
+Count AWS resources configured in services.json and publish the counts as CloudWatch metrics.
 """
 
 import json
 import logging
 import os
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Any, NamedTuple, TypedDict, Final
 from collections.abc import Callable
 
@@ -194,7 +193,8 @@ def list_next_in_response(clients: Boto3Clients, resources: list[Any], config_se
         logging.info('Response for service: %s, method: %s, kwargs: %s, iterate_over: %s', service_name, method, kwargs, iterate_over)
         iterate_over_response_attribute(response, resources, iterate_over, must_exists)
 
-        if next_response not in response:
+        # Stop when the "next" attribute is missing or empty, as documented in configuration.md
+        if not response.get(next_response):
             break
 
         kwargs[next_request] = response[next_response]
@@ -274,7 +274,7 @@ def get_metric_count(resources: list[Any], config_service: ResourceConfiguration
 
     # Total metric
     if config_service['count']['generateTotal']:
-        metric_data[metric_name] = MetricData(namespace, dimension_name, dimension_value, metric_name, len(resources), timestamp=datetime.utcnow())
+        metric_data[metric_name] = MetricData(namespace, dimension_name, dimension_value, metric_name, len(resources), timestamp=datetime.now(timezone.utc))
 
     metric_count: dict[str, int] = {}
     # Metrics from GroupBy configuration
@@ -293,7 +293,7 @@ def get_metric_count(resources: list[Any], config_service: ResourceConfiguration
 
     # Add the metric count to the metric data
     for metric_to_add, metric_value in metric_count.items():
-        metric_data[metric_to_add] = MetricData(namespace, dimension_name, dimension_value, metric_to_add, metric_value, timestamp=datetime.utcnow())
+        metric_data[metric_to_add] = MetricData(namespace, dimension_name, dimension_value, metric_to_add, metric_value, timestamp=datetime.now(timezone.utc))
     return metric_data
 
 def get_metric_count_from_group_by(resources: list[Any], config_service: ResourceConfiguration) -> MetricCount:

@@ -96,10 +96,6 @@ resources:
   count:
     groupBy:
       element: [KeyType]
-    ifExists:
-      element: AssociationId
-      existsSuffix: In-use
-      notExistsSuffix: Available
   metric:
     dimensionValue: EC2
     metricName: KeyPair
