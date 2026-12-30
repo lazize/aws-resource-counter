@@ -17,7 +17,7 @@ Metrics are created in the region where the CloudFormation stack is created.
 
 The CloudFormation template `cloudformation/template.yml` creates a stack with the following resources:
 
-1. AWS Lambda function with customizable config file called `services.json`. The function's code is in `lambda/resource_counter.py` and is written in Python compatible with version 3.12.
+1. AWS Lambda function with customizable config file called `services.json`. The function's code is in `lambda/resource_counter.py` and runs on the Lambda Python 3.15 runtime.
 1. Lambda function's execution role.
 1. Amazon EventBridge schedule to execute Lambda function.
 
@@ -55,9 +55,6 @@ This repository already has a file configured with 50+ resources to count.
 You don't need to change the file to just see the project deployed and metrics on CloudWatch.
 
 For more details, check [how to use `services.json`](/configuration.md) configuration file.
-
-**ROUTE PROPAGATION**  
-If you want to monitor and alarm route propagation from AWS Direct Connect and/or AWS Site-to-Site VPN, check [how to configure it](/route-propagation.md).
 
 
 ## Setup
@@ -136,7 +133,7 @@ aws lambda update-function-code --function-name "${FUNCTION_NAME}" --zip-file fi
 
 ### 1a. Trigger a test Lambda invocation with the AWS CLI
 
-After the stack is created, AWS resources are not created or updated until a new SNS message is received. To test the function and create or update AWS resources with the current IP ranges for the first time, do a test invocation with the AWS CLI command below:
+After the code is updated, metrics are created or updated on the next EventBridge schedule. To create them right away, do a test invocation with the AWS CLI command below:
 
 **CloudFormation**
 ```bash
@@ -207,3 +204,9 @@ See [CONTRIBUTING](CONTRIBUTING.md#security-issue-notifications) for more inform
 ## License
 
 This library is licensed under the MIT-0 License. See the LICENSE file.
+
+## Disclaimer
+
+This is a personal project. The views and code in this repository are my own. They do not reflect the views of any current or former employer.
+
+This project is not an official product of, nor endorsed by, any employer. It is provided "as is", without warranty of any kind.
