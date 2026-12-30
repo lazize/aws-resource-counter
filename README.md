@@ -199,7 +199,7 @@ Please make sure it is running on North Virginia (us-east-1) region.
 
 ## Security
 
-See [CONTRIBUTING](CONTRIBUTING.md#security-issue-notifications) for more information.
+See [SECURITY.md](SECURITY.md) for how to report a vulnerability.
 
 ## License
 
