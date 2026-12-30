@@ -309,10 +309,14 @@ def get_metric_count_from_group_by(resources: list[Any], config_service: Resourc
     capitalize: bool = config_service['count']['groupBy']['capitalize']
     custom_name: bool = config_service['count']['groupBy']['customName']
     metric_count: MetricCount = {}
+    missing_count: int = 0
 
     for resource in resources:
         attribute_value = get_groupby_attribute_value(resource, group_by)
         logging.info('Attribute value: %s', attribute_value)
+        if attribute_value is None:
+            missing_count += 1
+            continue
 
         # If group by values was defined and the attribute value is not in the group by values, ignore the resource
         if len(group_by_values) > 0:
@@ -333,6 +337,9 @@ def get_metric_count_from_group_by(resources: list[Any], config_service: Resourc
             metric_count[metric_to_add] = 0
         metric_count[metric_to_add] += 1
 
+    if missing_count:
+        logging.warning('Attribute %s not found in %s of %s resources for metric "%s". They are not counted in groupBy.',
+                        group_by, missing_count, len(resources), metric_name)
     return metric_count
 
 def get_metric_count_from_if_exists(resources: list[Any], config_service: ResourceConfiguration) -> MetricCount:
@@ -379,6 +386,10 @@ def get_groupby_attribute_value(dict_object: Any, group_by: list[str]) -> Any:
     """
     logging.info('group_by: %s', group_by)
     logging.info('Lenght of group_by: %s', len(group_by))
+
+    # Optional attributes can be missing from some items. Return None so the caller skips the item.
+    if not isinstance(dict_object, dict) or group_by[0] not in dict_object:
+        return None
     logging.info('dict_object: %s', dict_object[group_by[0]])
 
     item = dict_object[group_by[0]]
@@ -654,11 +665,18 @@ def main() -> Namespace:
 
         resources: list[Any] = []
         logging.info('Get resources from "%s", "%s", using type "%s"', resource_client, resource_method, service_type)
-        CONST_SERVICE_TYPE[service_type](clients, resources, config_service)
+        # A failure in one resource configuration (API error, missing permission, unexpected response)
+        # must not stop the other metrics from being published.
+        try:
+            CONST_SERVICE_TYPE[service_type](clients, resources, config_service)
 
-        namespace: str = config_service['metric']['namespace']
-        logging.info('Set metrics for namespace "%s"', namespace)
-        set_metrics_by_namespace(resources, config_service, metrics_by_namespace)
+            namespace: str = config_service['metric']['namespace']
+            logging.info('Set metrics for namespace "%s"', namespace)
+            set_metrics_by_namespace(resources, config_service, metrics_by_namespace)
+        except Exception:
+            # Broad catch on purpose: any error of one configuration is logged with its stack trace and skipped.
+            logging.exception('Failed to count resource configuration #%s (%s.%s). Will skip it.',
+                              config_service['index'], resource_client, resource_method)
 
     logging.info('#######################')
     logging.info(' ')
